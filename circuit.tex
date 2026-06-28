@@ -2,45 +2,44 @@
 %  SR latch - logic diagram (cross-coupled NOR gates).
 %      Q     = NOR(R, Qbar)
 %      Qbar  = NOR(S, Q)
-%  S=1 sets Q=1, R=1 resets Q=0, S=R=0 holds.  (S=R=1 forbidden)
-%  The two feedback lines cross exactly once - that single crossing
-%  is the cross-coupling and is unavoidable in any latch.
+%  Drawn spaciously: long straight leads into every gate pin, all
+%  routing jogs happen well away from the gate bodies, labels sit on
+%  white backing in clear space.  One crossing = the cross-couple.
 %  Compile:  pdflatex circuit.tex
 % ============================================================
-\documentclass[border=20pt]{standalone}
+\documentclass[border=30pt]{standalone}
 \usepackage{circuitikz}
 \usepackage{amsmath}
 \usetikzlibrary{calc}
 
 \begin{document}
-\begin{circuitikz}[line width=1.1pt, scale=1.2, transform shape]
-  \ctikzset{logic ports=american, logic ports/thickness=1.1}
+\begin{circuitikz}[line width=1.2pt, scale=1.5, transform shape]
+  \ctikzset{logic ports=american, logic ports/thickness=1.2}
 
-  \node[nor port] (g1) at (3.0, 1.6) {};   % top    -> Q
-  \node[nor port] (g2) at (3.0,-1.6) {};   % bottom -> Qbar
-  \node[below=3pt,font=\footnotesize] at (g1.south) {NOR};
-  \node[below=3pt,font=\footnotesize] at (g2.south) {NOR};
+  % ---- gates, well separated ----
+  \node[nor port] (g1) at (5, 3.0) {};    % top    -> Q
+  \node[nor port] (g2) at (5,-3.0) {};    % bottom -> Qbar
+  \node[font=\footnotesize, fill=white, inner sep=1.5pt] at (5.0, 1.55) {NOR};
+  \node[font=\footnotesize, fill=white, inner sep=1.5pt] at (5.0,-4.45) {NOR};
 
-  \coordinate (cy1) at (0, 0.55);   % Q    feedback channel
-  \coordinate (cy2) at (0,-0.55);   % Qbar feedback channel
+  % ---- external inputs: long straight leads ----
+  \draw (g1.in 1) -- ++(-4.0,0) node[ocirc]{} node[left]{$R$};
+  \draw (g2.in 2) -- ++(-4.0,0) node[ocirc]{} node[left]{$S$};
 
-  % external inputs (straight, collinear with the leads)
-  \draw (g1.in 1) -- ++(-2.4,0) node[ocirc]{} node[left]{$R$};
-  \draw (g2.in 2) -- ++(-2.4,0) node[ocirc]{} node[left]{$S$};
+  % ---- inner (feedback) inputs: extended leads so the jog is away from the gate ----
+  \draw (g1.in 2) -- ++(-1.3,0) coordinate (g1b);   % top    lower input <- Qbar
+  \draw (g2.in 1) -- ++(-2.1,0) coordinate (g2a);   % bottom upper input <- Q
 
-  % short stubs out of the two inner (feedback) inputs
-  \draw (g1.in 2) -- ++(-0.7,0) coordinate (g1b);   % top    lower input <- Qbar
-  \draw (g2.in 1) -- ++(-1.2,0) coordinate (g2a);   % bottom upper input <- Q
+  % ---- outputs: short tap, then a long straight run to the terminal ----
+  \draw (g1.out) -- ++(0.9,0) coordinate (qt)  -- ++(4.6,0) node[ocirc]{} node[right]{$Q$};
+  \draw (g2.out) -- ++(1.6,0) coordinate (qbt) -- ++(3.9,0) node[ocirc]{} node[right]{$\overline{Q}$};
+  \fill (qt) circle (2.6pt);  \fill (qbt) circle (2.6pt);
 
-  % outputs: tap close to the gate, then run on to the terminal
-  \draw (g1.out) -- ++(0.5,0) coordinate (qtap)  -- ++(2.9,0) node[ocirc]{} node[right]{$Q$};
-  \draw (g2.out) -- ++(0.9,0) coordinate (qbtap) -- ++(2.5,0) node[ocirc]{} node[right]{$\overline{Q}$};
-  \fill (qtap)  circle (2.2pt);
-  \fill (qbtap) circle (2.2pt);
-
-  % feedback - every segment is H or V; the only crossing is the cross-couple
-  \draw (qtap)  -- (qtap  |- cy1) -- (g2a |- cy1) -- (g2a);   % Q    -> bottom upper input
-  \draw (qbtap) -- (qbtap |- cy2) -- (g1b |- cy2) -- (g1b);   % Qbar -> top    lower input
+  % ---- feedback: well-separated channels; only the cross-couple crosses ----
+  \coordinate (cyA) at (0, 1.0);    % Q    feedback
+  \coordinate (cyB) at (0,-1.0);    % Qbar feedback
+  \draw (qt)  -- (qt  |- cyA) -- (g2a |- cyA) -- (g2a);   % Q    -> g2 upper input
+  \draw (qbt) -- (qbt |- cyB) -- (g1b |- cyB) -- (g1b);   % Qbar -> g1 lower input
 
 \end{circuitikz}
 \end{document}
