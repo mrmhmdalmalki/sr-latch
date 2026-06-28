@@ -1,0 +1,46 @@
+% ============================================================
+%  SR latch - logic diagram (cross-coupled NOR gates).
+%      Q     = NOR(R, Qbar)
+%      Qbar  = NOR(S, Q)
+%  S=1 sets Q=1, R=1 resets Q=0, S=R=0 holds.  (S=R=1 forbidden)
+%  The two feedback lines cross exactly once - that single crossing
+%  is the cross-coupling and is unavoidable in any latch.
+%  Compile:  pdflatex circuit.tex
+% ============================================================
+\documentclass[border=20pt]{standalone}
+\usepackage{circuitikz}
+\usepackage{amsmath}
+\usetikzlibrary{calc}
+
+\begin{document}
+\begin{circuitikz}[line width=1.1pt, scale=1.2, transform shape]
+  \ctikzset{logic ports=american, logic ports/thickness=1.1}
+
+  \node[nor port] (g1) at (3.0, 1.6) {};   % top    -> Q
+  \node[nor port] (g2) at (3.0,-1.6) {};   % bottom -> Qbar
+  \node[below=3pt,font=\footnotesize] at (g1.south) {NOR};
+  \node[below=3pt,font=\footnotesize] at (g2.south) {NOR};
+
+  \coordinate (cy1) at (0, 0.55);   % Q    feedback channel
+  \coordinate (cy2) at (0,-0.55);   % Qbar feedback channel
+
+  % external inputs (straight, collinear with the leads)
+  \draw (g1.in 1) -- ++(-2.4,0) node[ocirc]{} node[left]{$R$};
+  \draw (g2.in 2) -- ++(-2.4,0) node[ocirc]{} node[left]{$S$};
+
+  % short stubs out of the two inner (feedback) inputs
+  \draw (g1.in 2) -- ++(-0.7,0) coordinate (g1b);   % top    lower input <- Qbar
+  \draw (g2.in 1) -- ++(-1.2,0) coordinate (g2a);   % bottom upper input <- Q
+
+  % outputs: tap close to the gate, then run on to the terminal
+  \draw (g1.out) -- ++(0.5,0) coordinate (qtap)  -- ++(2.9,0) node[ocirc]{} node[right]{$Q$};
+  \draw (g2.out) -- ++(0.9,0) coordinate (qbtap) -- ++(2.5,0) node[ocirc]{} node[right]{$\overline{Q}$};
+  \fill (qtap)  circle (2.2pt);
+  \fill (qbtap) circle (2.2pt);
+
+  % feedback - every segment is H or V; the only crossing is the cross-couple
+  \draw (qtap)  -- (qtap  |- cy1) -- (g2a |- cy1) -- (g2a);   % Q    -> bottom upper input
+  \draw (qbtap) -- (qbtap |- cy2) -- (g1b |- cy2) -- (g1b);   % Qbar -> top    lower input
+
+\end{circuitikz}
+\end{document}

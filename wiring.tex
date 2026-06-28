@@ -1,0 +1,44 @@
+% ============================================================
+%  SR latch - abstract board-level wiring (no power rails shown).
+%  Two finished NOR-gate boards cross-coupled:
+%      top NOR:    R and Qbar(feedback)  -> Q
+%      bottom NOR: S and Q(feedback)     -> Qbar
+%  Compile:  pdflatex wiring.tex
+% ============================================================
+\documentclass[border=18pt]{standalone}
+\usepackage{circuitikz}
+\usetikzlibrary{calc}
+\tikzset{brd/.style={thick, rounded corners=3pt, fill=blue!6}}
+
+\begin{document}
+\begin{tikzpicture}[line width=1.1pt, font=\sffamily]
+
+  % ---------- the two NOR boards ----------
+  \draw[brd] (2.2,1.0) rectangle (6.2,3.2);
+  \node[font=\bfseries] at (4.2,2.3) {NOR gate board};
+  \node[font=\footnotesize] at (4.2,1.5) {(top)};
+  \draw[brd] (2.2,-3.2) rectangle (6.2,-1.0);
+  \node[font=\bfseries] at (4.2,-1.9) {NOR gate board};
+  \node[font=\footnotesize] at (4.2,-2.7) {(bottom)};
+
+  % ---------- inputs ----------
+  \draw (-1.2,2.6)  node[ocirc]{} node[left]{$R$} -- (2.2,2.6);
+  \draw (-1.2,-2.6) node[ocirc]{} node[left]{$S$} -- (2.2,-2.6);
+
+  % ---------- outputs (tapped close to the boards) ----------
+  \draw (6.2,2.6)  -- (7.0,2.6) coordinate(qt)  -- (9.8,2.6)  node[ocirc]{} node[right]{$Q$};
+  \draw (6.2,-2.6) -- (7.4,-2.6) coordinate(qbt) -- (9.8,-2.6) node[ocirc]{} node[right]{$\overline{Q}$};
+  \fill (qt) circle(2.4pt);  \fill (qbt) circle(2.4pt);
+
+  % ---------- cross-coupling (one crossing - the memory) ----------
+  \draw[violet!75] (qt) -- (qt |- 0,0.6) -- (1.6,0.6) -- (1.6,-1.6) -- (2.2,-1.6);
+  \node[violet!75,font=\footnotesize,anchor=south] at (4.2,0.62) {$Q \rightarrow$ bottom board};
+  \draw[orange!85!black] (qbt) -- (qbt |- 0,-0.6) -- (2.0,-0.6) -- (2.0,1.6) -- (2.2,1.6);
+  \node[orange!85!black,font=\footnotesize,anchor=north] at (4.2,-0.62) {$\overline{Q} \rightarrow$ top board};
+
+  \node[anchor=west,font=\footnotesize\itshape,text width=11cm] at (-1.2,-4.2)
+        {Each board's output feeds back into the \emph{other} board -- that cross-coupling is the
+         memory. (Power pins left out: every board also connects to +5\,V and GND.)};
+
+\end{tikzpicture}
+\end{document}
