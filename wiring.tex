@@ -10,10 +10,10 @@
 \documentclass[border=24pt]{standalone}
 \usepackage{circuitikz}
 \usetikzlibrary{calc}
-\tikzset{brd/.style={thick, rounded corners=4pt, fill=blue!6}}
+\tikzset{brd/.style={rounded corners=4pt, fill=blue!6}}
 
 \begin{document}
-\begin{tikzpicture}[line width=1.2pt, font=\sffamily]
+\begin{tikzpicture}[line width=1.1pt, font=\sffamily]
 
   % ---------- the two NOR boards ----------
   \draw[brd] (3.0,2.0) rectangle (8.0,5.0);
@@ -30,7 +30,7 @@
   % ---------- outputs (tapped close to the boards) ----------
   \draw (8.0,3.5)  -- (9.0,3.5) coordinate(qt)  -- (12.2,3.5)  node[ocirc]{} node[right]{$Q$};
   \draw (8.0,-3.5) -- (9.6,-3.5) coordinate(qbt) -- (12.2,-3.5) node[ocirc]{} node[right]{$\overline{Q}$};
-  \fill (qt) circle(2.6pt);  \fill (qbt) circle(2.6pt);
+  \fill (qt) circle(2.4pt);  \fill (qbt) circle(2.4pt);
 
   % ---------- cross-coupling: two clear channels in the big middle gap ----------
   \draw[violet!75] (qt) -- (9.0,0.8) -- (2.0,0.8) -- (2.0,-2.7) -- (3.0,-2.7);
